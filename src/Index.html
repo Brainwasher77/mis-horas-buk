@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+  :root{--bg:#0f1115;--panel:#171a21;--panel2:#1e222b;--line:#2a2f3a;--text:#e8eaf0;--muted:#8b93a7;--accent:#f5a524;--ok:#3ecf8e;--warn:#f5a524;--bad:#ef5d5d;--blue:#5aa9ff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
+  header{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:12px}
+  h1{font-size:22px;margin:0}
+  h1 span{color:var(--accent)}
+  .sub{color:var(--muted);font-size:12.5px;margin-top:4px}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  select,input,button,textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:inherit}
+  textarea{width:100%;min-height:110px;font-size:12px}
+  button{cursor:pointer}
+  button.primary{background:var(--accent);color:#1a1200;border-color:var(--accent);font-weight:600}
+  button.danger{border-color:var(--bad);color:var(--bad)}
+  button:disabled{opacity:.5;cursor:default}
+  .hidden{display:none!important}
+  nav.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:8px 0 16px;overflow-x:auto}
+  nav.tabs button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--muted);padding:10px 14px;font-weight:600;white-space:nowrap}
+  nav.tabs button.on{color:var(--text);border-bottom-color:var(--accent)}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:0 0 16px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .kpi .l{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+  .kpi .v{font-size:24px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+  .kpi .s{color:var(--muted);font-size:12px}
+  .kpi.main .v{color:var(--accent)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+  .card h2{font-size:15px;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  .card h2 small{color:var(--muted);font-weight:400;font-size:12px}
+  .card p{margin:6px 0}
+  .chart{display:flex;align-items:flex-end;gap:4px;height:170px;padding-top:16px;overflow-x:auto}
+  .bar{flex:1 0 18px;min-width:18px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
+  .bar .b{width:100%;border-radius:4px 4px 0 0;background:var(--blue);position:relative}
+  .bar .b.inc{background:var(--warn)}
+  .bar .t{font-size:10px;color:var(--muted);margin-top:4px;white-space:nowrap}
+  .bar .n{font-size:10px;position:absolute;top:-15px;width:100%;text-align:center}
+  .chart-wrap{position:relative}
+  .meta-line{position:absolute;left:0;right:0;border-top:1px dashed var(--muted);opacity:.5;pointer-events:none}
+  .meta-line span{position:absolute;right:0;top:-15px;font-size:10px;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+  th{color:var(--muted);font-weight:500;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;background:var(--panel)}
+  td.num,th.num{text-align:right}
+  tr:hover td{background:var(--panel2)}
+  .scroll{overflow-x:auto}
+  .tag{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11.5px;font-weight:600}
+  .tag.ok{background:rgba(62,207,142,.15);color:var(--ok)}
+  .tag.warn{background:rgba(245,165,36,.15);color:var(--warn)}
+  .tag.bad{background:rgba(239,93,93,.15);color:var(--bad)}
+  .mk{display:inline-block;min-width:44px}.mk.x{color:var(--bad)}.mk small{color:var(--muted);font-size:10px;margin-left:2px}
+  .dim{color:var(--muted)}.strong{font-weight:700;color:var(--accent)}.okc{color:var(--ok)}.badc{color:var(--bad)}
+  .small{font-size:12px}
+  .loading{padding:50px 0;text-align:center;color:var(--muted)}
+  .spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:s 1s linear infinite;margin:0 auto 12px}
+  @keyframes s{to{transform:rotate(360deg)}}
+  .err{background:rgba(239,93,93,.1);border:1px solid var(--bad);color:#ffb3b3;padding:12px;border-radius:10px}
+  .note{background:rgba(90,169,255,.08);border:1px solid rgba(90,169,255,.35);border-radius:10px;padding:12px;margin:10px 0;font-size:13px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .grid label{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:12.5px}
+  .grid input{width:100%}
+  .bm{display:inline-block;background:var(--accent);color:#1a1200;font-weight:700;padding:8px 14px;border-radius:8px;text-decoration:none;cursor:grab}
+  ol{padding-left:20px;margin:6px 0} li{margin:4px 0}
+  .bar-prog{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:10px}.bar-prog div{height:100%;background:var(--accent);width:0;transition:width .3s}
+  @media (max-width:640px){.kpi .v{font-size:20px} th,td{padding:6px 5px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Mis Horas <span>· Buk</span></h1>
+      <div class="sub" id="sub">Cargando…</div>
+    </div>
+    <div class="controls">
+      <select id="periodo">
+        <option value="q_act">Esta quincena (próximo pago)</option>
+        <option value="q_ant">Quincena anterior</option>
+        <option value="m_act">Este mes</option>
+        <option value="m_ant">Mes anterior</option>
+        <option value="d7">Últimos 7 días</option>
+        <option value="d30">Últimos 30 días</option>
+        <option value="todo">Todo el historial</option>
+        <option value="custom">Rango personalizado…</option>
+      </select>
+      <input type="date" id="desde" class="hidden"><input type="date" id="hasta" class="hidden">
+      <button id="btnCsv">⬇ CSV</button>
+      <button id="btnSync" class="primary">↻ Actualizar</button>
+    </div>
+  </header>
+  <nav class="tabs">
+    <button data-t="horas" class="on">🕒 Horas</button>
+    <button data-t="pago">💰 Pago</button>
+    <button data-t="buk">🔗 Buk</button>
+    <button data-t="ajustes">⚙ Ajustes</button>
+    <button data-t="ayuda">❓ Ayuda</button>
+  </nav>
+  <div id="app"><div class="loading"><div class="spin"></div>Cargando tus datos…</div></div>
+</div>
+
+<script>
+// <motor> ===================================================================
+// Motor de cálculo. Sin dependencias del navegador: se prueba con Node (test/).
+var MOTOR = (function(){
+  var DIAS = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  var MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  var DEF = {
+    salario: 0, horasMes: 210, horasDia: 7, nocheIni: 19, nocheFin: 6, gap: 5, gapMax: 14, dias: 120, meta: 7,
+    auxMovHora: 0, auxTransMes: 0,
+    // Factores tal como los liquida Buk (valor hora × factor). Recargos: solo el adicional; extras: la hora completa.
+    f: { RN: 0.35, RDF: 0.90, RNF: 2.25, ED: 1.25, EN: 1.75, EDF: 2.15, ENF: 2.65 }
+  };
+  var NOMBRES = { ORD:'Horas ordinarias', RN:'Recargo nocturno', RDF:'Recargo diurno dom/festivo', RNF:'Recargo nocturno dom/festivo',
+    ED:'Extra diurna', EN:'Extra nocturna', EDF:'Extra diurna dom/festivo', ENF:'Extra nocturna dom/festivo' };
+  var CODS = ['RN','RDF','RNF','ED','EN','EDF','ENF'];
+
+  function pad(n){ return (n<10?'0':'')+n; }
+  function key(y,m,d){ var t=new Date(Date.UTC(y,m-1,d)); return t.getUTCFullYear()+'-'+pad(t.getUTCMonth()+1)+'-'+pad(t.getUTCDate()); }
+  function parts(k){ var a=k.split('-').map(Number); return {y:a[0],m:a[1],d:a[2]}; }
+  function dow(k){ var p=parts(k); return new Date(Date.UTC(p.y,p.m-1,p.d)).getUTCDay(); }
+  function addDays(k,n){ var p=parts(k); return key(p.y,p.m,p.d+n); }
+  // Tiempo "de pared" (hora Colombia) como milisegundos UTC ingenuos
+  function ts(f,h){ var p=parts(f), hm=h.split(':').map(Number); return Date.UTC(p.y,p.m-1,p.d,hm[0],hm[1]); }
+  function keyTs(t){ var d=new Date(t); return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate()); }
+  function hhmm(t){ var d=new Date(t); return pad(d.getUTCHours())+':'+pad(d.getUTCMinutes()); }
+  function hoyKey(now){ return keyTs((now||Date.now()) - 5*3600000); }
+
+  // ---- Festivos de Colombia (Ley 51 de 1983 "Ley Emiliani") ----
+  var _fest = {};
+  function pascua(y){ var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1; return key(y,mo,da); }
+  function lunesSig(k){ var w=dow(k); return w===1?k:addDays(k,(8-w)%7); }
+  function festivos(y){
+    if (_fest[y]) return _fest[y];
+    var s={}, P=pascua(y);
+    [[1,1],[5,1],[7,20],[8,7],[12,8],[12,25]].forEach(function(x){ s[key(y,x[0],x[1])]=1; });
+    [[1,6],[3,19],[6,29],[8,15],[10,12],[11,1],[11,11]].forEach(function(x){ s[lunesSig(key(y,x[0],x[1]))]=1; });
+    s[addDays(P,-3)]=1; s[addDays(P,-2)]=1;            // Jueves y Viernes Santo
+    s[lunesSig(addDays(P,39))]=1;                       // Ascensión
+    s[lunesSig(addDays(P,60))]=1;                       // Corpus Christi
+    s[lunesSig(addDays(P,68))]=1;                       // Sagrado Corazón
+    return (_fest[y]=s);
+  }
+  function esFestivo(k){ return dow(k)===0 || !!festivos(parts(k).y)[k]; }
+
+  // ---- Agrupar marcaciones en jornadas ----
+  function jornadas(marcas, cfg){
+    cfg = cfg||DEF;
+    var out=[], cur=null;
+    marcas.map(function(m){ return {t:ts(m.f,m.h), s:m.s}; }).sort(function(a,b){return a.t-b.t;}).forEach(function(m){
+      if (cur){
+        var p=cur.mk[cur.mk.length-1], gap=(m.t-p.t)/3600000;
+        var esSal = p.s==='S' || (p.s==='?' && cur.mk.length%2===0);
+        if ((esSal && gap>cfg.gap) || gap>cfg.gapMax) cur=null;
+      }
+      if (!cur){ cur={mk:[]}; out.push(cur); }
+      if (!cur.mk.some(function(x){return x.t===m.t;})) cur.mk.push(m);
+    });
+    out.forEach(function(j){ calcJornada(j,cfg); });
+    return out;
+  }
+
+  // ---- Cálculo de una jornada con la regla de Buk ----
+  // Primeras horasDia h = ordinarias; el resto = extras. Nocturno nocheIni–nocheFin.
+  // Dom/festivo según el día calendario de cada minuto. Todo se asigna a la fecha de inicio.
+  function calcJornada(j,cfg){
+    var mk=j.mk, n=mk.length, min={}, trab=0, ordMax=cfg.horasDia*60;
+    j.fecha=keyTs(mk[0].t);
+    for (var i=0;i+1<n;i+=2){
+      for (var t=mk[i].t; t<mk[i+1].t; t+=60000){
+        var d=new Date(t), h=d.getUTCHours(), noche = cfg.nocheIni>cfg.nocheFin ? (h>=cfg.nocheIni||h<cfg.nocheFin) : (h>=cfg.nocheIni&&h<cfg.nocheFin);
+        var fest=esFestivo(keyTs(t)), ext=trab>=ordMax;
+        var c=(ext?'E':'R')+(noche?'N':'D')+(fest?'F':'');
+        if (c!=='RD') min[c]=(min[c]||0)+1;
+        trab++;
+      }
+    }
+    j.trabajo=trab; j.ord=Math.min(trab,ordMax)/60;
+    j.cats={}; Object.keys(min).forEach(function(c){ j.cats[c]=Math.round(min[c]/60*100)/100; });
+    j.almuerzo = n>=3 ? (mk[2].t-mk[1].t)/60000 : null;
+    var esperado=['I','S','I','S'];
+    j.sentidoRaro = mk.some(function(m,i){ return m.s!=='?' && esperado[i] && m.s!==esperado[i]; });
+    if (n===4) j.estado = j.sentidoRaro?['warn','Revisar sentido']:['ok','Completa'];
+    else if (n===2) j.estado=['warn','Sin almuerzo'];
+    else if (n%2===1) j.estado=['bad','Incompleta ('+n+')'];
+    else j.estado=['warn',n+' marcas'];
+    return j;
+  }
+
+  // ---- Quincenas y pagos: 1–15 se paga el 20; 16–fin se paga el 5 del mes siguiente ----
+  function quincenaDe(k){ var p=parts(k); return p.y+'-'+pad(p.m)+'-'+(p.d<=15?1:2); }
+  function rangoQ(q){ var a=q.split('-'), y=+a[0], m=+a[1]; return a[2]==='1' ? [key(y,m,1),key(y,m,15)] : [key(y,m,16),key(y,m+1,0)]; }
+  function pagoQ(q){ var a=q.split('-'), y=+a[0], m=+a[1]; return a[2]==='1' ? key(y,m,20) : key(y,m+1,5); }
+  function nombreQ(q){ var a=q.split('-'), m=+a[1]; return (a[2]==='1'?'1–15 ':'16–'+parts(key(+a[0],m+1,0)).d+' ')+MESES[m-1]+' '+a[0]; }
+  function proximoPago(now){ var k=hoyKey(now), p=parts(k);
+    if (p.d<=5) return {pago:key(p.y,p.m,5), q:quincenaDe(key(p.y,p.m,0))};
+    if (p.d<=20) return {pago:key(p.y,p.m,20), q:quincenaDe(key(p.y,p.m,1))};
+    return {pago:key(p.y,p.m+1,5), q:quincenaDe(key(p.y,p.m,16))}; }
+
+  // ---- Liquidación estimada de un conjunto de jornadas (nivel 2) ----
+  function liquidar(js,cfg){
+    var vh = cfg.salario ? cfg.salario/cfg.horasMes : 0, r={ordH:0,h:{},v:{},vh:vh,extrasH:0};
+    js.forEach(function(j){ r.ordH+=j.ord; Object.keys(j.cats).forEach(function(c){ r.h[c]=(r.h[c]||0)+j.cats[c]; }); });
+    r.ordH=Math.round(r.ordH*100)/100;
+    r.v.ORD = r.ordH*vh;
+    CODS.forEach(function(c){ if (r.h[c]){ r.h[c]=Math.round(r.h[c]*100)/100; r.v[c]=r.h[c]*(cfg.f[c]||0)*vh; if (c.charAt(0)==='E') r.extrasH+=r.h[c]; } });
+    r.v.AUXMOV = cfg.auxMovHora ? (r.ordH+r.extrasH)*cfg.auxMovHora : 0;
+    r.total = Object.keys(r.v).reduce(function(a,k){ return a+r.v[k]; },0);
+    return r;
+  }
+
+  // ---- Lectura de un comprobante de Buk (texto copiado o importado) ----
+  function num(s){ return Number(String(s).replace(/\./g,'').replace(',','.')); }
+  function horasTxt(s){ var h=(s.match(/(\d+)\s*horas?/)||[])[1]||0, m=(s.match(/(\d+)\s*min/)||[])[1]||0; return Math.round((+h + m/60)*100)/100; }
+  function codigoBuk(nombre){
+    if (!/^Hora (Extra|Recargo)/i.test(nombre)) return null;
+    var ext=/Extra/i.test(nombre), noc=/Noct/i.test(nombre), fes=/Dominical|Festiv/i.test(nombre);
+    return (ext?'E':'R')+(noc?'N':'D')+(fes?'F':'');
+  }
+  function parsearComprobante(texto){
+    var t=String(texto).replace(/\s+/g,' ');
+    var c={ items:[], ordinarias:{} };
+    var mm=t.match(/Comprobante\s+([A-Za-zé]+)\s+(\d{4})/); if (mm){ c.mes=mm[1]; c.anio=+mm[2]; }
+    var sb=t.match(/Salario Base:\s*\$\s*([\d.]+)/); if (sb) c.salarioBase=num(sb[1]);
+    var dt=t.match(/D[ií]as Trabajados:\s*([\d,]+)/); if (dt) c.diasTrab=num(dt[1]);
+    [['totDev',/TOTAL DEVENGOS:\s*\$\s*([\d.]+)/],['totDesc',/TOTAL DESCUENTOS:\s*\$\s*([\d.]+)/],['neto',/NETO A RECIBIR:\s*\$\s*([\d.]+)/],['ibc',/IBC SEGURIDAD SOCIAL \(PILA\)\s*\$\s*([\d.]+)/]].forEach(function(x){ var m=t.match(x[1]); if (m) c[x[0]]=num(m[1]); });
+    var a=t.indexOf('DEVENGOS PRESTACIONALES'), b=t.indexOf('TOTAL DEVENGOS');
+    if (a>=0 && b>a){
+      var sec='DEVENGOS PRESTACIONALES', re=/([^$]+?)\s*\$\s*([\d.]+)/g, m, cuerpo=t.slice(a,b);
+      while ((m=re.exec(cuerpo))){
+        var nom=m[1].trim(), val=num(m[2]);
+        if (/^(DEVENGOS PRESTACIONALES|DEVENGOS NO PRESTACIONALES|DESCUENTOS LEGALES|OTROS DESCUENTOS)$/.test(nom)){ sec=nom; continue; }
+        var it={sec:sec, nombre:nom.replace(/\s*\d+\s*horas?.*$|\s*\d+\s*min\.?$/,'').trim(), valor:val};
+        var cod=codigoBuk(nom); if (cod){ it.cod=cod; it.horas=horasTxt(nom.replace(/\([\d.]+\)/,'')); var f=nom.match(/\(([\d.]+)\)/); if (f) it.factor=+f[1]; }
+        if (/^Salario Por Horas/i.test(nom)) it.cod='ORD';
+        c.items.push(it);
+      }
+    }
+    var re2=/Horas Ordinarias (\d{4}-\d{2}-\d{2})\s+([\d,]+)/g, m2;
+    while ((m2=re2.exec(t))) c.ordinarias[m2[1]]=num(m2[2]);
+    var tot=t.match(/Total Horas Ordinarias Salario Por Horas\s+([\d,]+)/); if (tot) c.ordH=num(tot[1]);
+    var ham=t.match(/Horas De Auxilio Movil[^\d]*([\d,]+)/); if (ham) c.horasAuxMov=num(ham[1]);
+    var fechas=Object.keys(c.ordinarias).sort(); if (fechas.length) c.q=quincenaDe(fechas[fechas.length-1]);
+    if (!c.items.length && !c.neto) return null;
+    return c;
+  }
+  // Registros diarios de "Horas Extras y Recargos": [[tipo, 'dd/mm/aaaa', horas, aprobado], ...] → {fecha:{cod:h}}
+  function agruparSobre(rows){
+    var o={};
+    (rows||[]).forEach(function(r){
+      var cod=codigoBuk(r[0]); if (!cod) return; var p=String(r[1]).split('/'); if (p.length<3) return;
+      var f=p[2]+'-'+p[1]+'-'+p[0], h=parseFloat(String(r[2]).replace(',','.'));
+      o[f]=o[f]||{}; o[f][cod]=Math.round(((o[f][cod]||0)+h)*100)/100;
+    });
+    return o;
+  }
+
+  return { DEF:DEF, NOMBRES:NOMBRES, CODS:CODS, DIAS:DIAS, MESES:MESES, pad:pad, key:key, parts:parts, dow:dow, addDays:addDays, keyTs:keyTs, hhmm:hhmm, hoyKey:hoyKey,
+    festivos:festivos, esFestivo:esFestivo, jornadas:jornadas, quincenaDe:quincenaDe, rangoQ:rangoQ, pagoQ:pagoQ, nombreQ:nombreQ, proximoPago:proximoPago,
+    liquidar:liquidar, parsearComprobante:parsearComprobante, agruparSobre:agruparSobre, codigoBuk:codigoBuk, num:num };
+})();
+if (typeof module !== 'undefined') module.exports = MOTOR;
+// </motor> ==================================================================
+</script>
+
+<script>
+var M = MOTOR;
+var BOOKMARKLET = "(async()%3D%3E%7Bconst%20e%3Ddocument.createElement(%22div%22)%3Be.style.cssText%3D%22position%3Afixed%3Bz-index%3A2147483647%3Btop%3A16px%3Bright%3A16px%3Bwidth%3A340px%3Bbackground%3A%23171a21%3Bcolor%3A%23e8eaf0%3Bfont%3A14px%20system-ui%2Csans-serif%3Bborder%3A2px%20solid%20%23f5a524%3Bborder-radius%3A12px%3Bpadding%3A16px%3Bbox-shadow%3A0%2010px%2040px%20rgba(0%2C0%2C0%2C.5)%22%3Bconst%20t%3Dt%3D%3E%7Be.innerHTML%3D'%3Cb%20style%3D%22color%3A%23f5a524%22%3EMis%20Horas%20%C2%B7%20Buk%3C%2Fb%3E%3Cdiv%20style%3D%22margin-top%3A8px%22%3E'%2Bt%2B%22%3C%2Fdiv%3E%22%7D%3Bdocument.body.appendChild(e)%3Btry%7Bif(!%2F%5C.buk%5C.(co%7Ccl%7Cpe%7Cmx)%24%2F.test(location.hostname))throw%20new%20Error(%22Abre%20este%20marcador%20estando%20dentro%20de%20Buk.%22)%3Bt(%22Buscando%20tu%20ficha%E2%80%A6%22)%3Bconst%20o%3D((await(await%20fetch(%22%2Fmy_space%22%2C%7Bcredentials%3A%22same-origin%22%7D)).text()).match(%2F%5C%2Femployees%5C%2F(%5Cd%2B)%2F)%7C%7C%5B%5D)%5B1%5D%3Bif(!o)throw%20new%20Error(%22No%20encontr%C3%A9%20tu%20ficha.%20%C2%BFIniciaste%20sesi%C3%B3n%20en%20Buk%3F%22)%3Bconst%20a%3D%5B...(await(await%20fetch(%22%2Fprofile%2Femployees%2F%22%2Bo%2B%22%2Fliquidaciones%22%2C%7Bcredentials%3A%22same-origin%22%7D)).text()).matchAll(%2Fliquidacions%5C%2F(%5Cd%2B)%5B%5E%3E%5D*%3E%5Cs*(%5B12%5D)%C2%B0%5Cs*(%5Cd%5Cd)-(%5Cd%7B4%7D)%2Fg)%5D.map(e%3D%3E(%7Bid%3Ae%5B1%5D%2Cq%3Ae%5B4%5D%2B%22-%22%2Be%5B3%5D%2B%22-%22%2Be%5B2%5D%7D)).filter((e%2Ct%2Co)%3D%3Eo.findIndex(t%3D%3Et.q%3D%3D%3De.q)%3D%3D%3Dt).slice(0%2C6)%2Cr%3Dnew%20Date%2Ci%3Dr.getFullYear()%2B%22-%22%2BString(r.getMonth()%2B1).padStart(2%2C%220%22)%2B%22-%22%2B(r.getDate()%3C%3D15%3F1%3A2)%2Cn%3D%5B...new%20Set(%5Bi%2C...a.map(e%3D%3Ee.q)%5D)%5D%2Cs%3De%3D%3Ee.replace(%2F%5Cs%2B%2Fg%2C%22%20%22).replace(%2F(C%5B%C3%A9e%5Ddula%20de%20(Ciudadan%5Bi%C3%AD%5Da%7CExtranjer%5Bi%C3%AD%5Da)%7CPasaporte%7CNIT%7CRUT%7CC%5C.C%5C.)%5Cs*%5B%5Cd.%5C-kK%5D%2B%2Fg%2C%22%22).replace(%2F%5C%7B%22cluster%22.*%24%2F%2C%22%22)%2Cd%3D%7Bv%3A1%2Corigen%3Alocation.hostname%2Cgenerado%3A(new%20Date).toISOString()%2Cquincenas%3A%7B%7D%7D%3Bfor(const%20e%20of%20n)%7Bt(%22Leyendo%20quincena%20%22%2Be%2B%22%E2%80%A6%22)%3Bconst%5Br%2Ci%2Cn%5D%3De.split(%22-%22)%2Cc%3D(%221%22%3D%3D%3Dn%3F%2201%22%3A%2216%22)%2B%22-%22%2Bi%2B%22-%22%2Br%2Cp%3D%5B%5D%3Bfor(const%20e%20of%5B%22hora_extra%22%2C%22recargo%22%5D)%7Bconst%20t%3Dawait%20fetch(%22%2Fsobretiempos%2Fupdate_sobretiempos_by_period%3Fcategory%3D%22%2Be%2B%22%26employee_id%3D%22%2Bo%2B%22%26period_type%3Dsemi_monthly%26ic-request%3Dtrue%26sobretiempo%255Brecord_date%255D%3D%22%2Bc%2B%22%26_method%3DGET%22%2C%7Bcredentials%3A%22same-origin%22%2Cheaders%3A%7B%22X-IC-Request%22%3A%22true%22%2C%22X-Requested-With%22%3A%22XMLHttpRequest%22%7D%7D)%3B(new%20DOMParser).parseFromString(await%20t.text()%2C%22text%2Fhtml%22).querySelectorAll(%22tbody%20tr%22).forEach(e%3D%3E%7Bconst%20t%3D%5B...e.querySelectorAll(%22td%22)%5D.map(e%3D%3Ee.textContent.trim())%3Bt.length%3E3%26%26%2F%5Cd%2F.test(t%5B2%5D)%26%26p.push(%5Bt%5B0%5D%2Ct%5B1%5D%2Ct%5B2%5D%2Ct%5B5%5D%7C%7C%22%22%5D)%7D)%7Dconst%20l%3D%7Bsobre%3Ap%7D%2Cu%3Da.find(t%3D%3Et.q%3D%3D%3De)%3Bif(u)%7Bconst%20e%3Ds((new%20DOMParser).parseFromString(await(await%20fetch(%22%2Fco%2Fliquidacions%2F%22%2Bu.id%2C%7Bcredentials%3A%22same-origin%22%7D)).text()%2C%22text%2Fhtml%22).body.textContent)%2Ct%3De.indexOf(%22Comprobante%22)%3Bl.texto%3De.slice(t%3E%3D0%3Ft%3A0%2Ce.indexOf(%22Feed%20Mi%20espacio%22)%3E0%3Fe.indexOf(%22Feed%20Mi%20espacio%22)%3Avoid%200)%7Dd.quincenas%5Be%5D%3Dl%7Dconst%20c%3DJSON.stringify(d)%3Blet%20p%3D!1%3Btry%7Bawait%20navigator.clipboard.writeText(c)%2Cp%3D!0%7Dcatch(e)%7B%7Dt((p%3F%22%E2%9C%85%20Listo%3A%20copi%C3%A9%20tus%20datos%20de%20%3Cb%3E%22%2Bn.length%2B%22%20quincenas%3C%2Fb%3E%20al%20portapapeles.%22%3A%22Copia%20este%20texto%3A%22)%2B'%3Cbr%3EAhora%20ve%20a%20%3Cb%3EMis%20Horas%20%E2%80%BA%20Buk%20%E2%80%BA%20Pegar%20datos%3C%2Fb%3E%20y%20p%C3%A9galo.%3Ctextarea%20style%3D%22width%3A100%25%3Bheight%3A70px%3Bmargin-top%3A8px%3Bbackground%3A%230f1115%3Bcolor%3A%238b93a7%3Bborder%3A1px%20solid%20%232a2f3a%3Bborder-radius%3A6px%22%20readonly%3E'%2Bc.replace(%2F%3C%2Fg%2C%22%26lt%3B%22)%2B'%3C%2Ftextarea%3E%3Cbutton%20style%3D%22margin-top%3A8px%3Bbackground%3A%23f5a524%3Bborder%3A0%3Bborder-radius%3A6px%3Bpadding%3A6px%2012px%3Bfont-weight%3A600%3Bcursor%3Apointer%22%20onclick%3D%22this.parentNode.parentNode.remove()%22%3ECerrar%3C%2Fbutton%3E')%3Bconst%20l%3De.querySelector(%22textarea%22)%3Bl.focus()%2Cl.select()%7Dcatch(e)%7Bt(%22%E2%9A%A0%EF%B8%8F%20%22%2Be.message%2B'%3Cbr%3E%3Cbutton%20style%3D%22margin-top%3A8px%22%20onclick%3D%22this.parentNode.parentNode.remove()%22%3ECerrar%3C%2Fbutton%3E')%7D%7D)()%3B";
+var EST = null, CFG = JSON.parse(JSON.stringify(M.DEF)), TAB = 'horas', PER = 'q_act', TODAS = [], VISTAS = [];
+try { PER = localStorage.getItem('mh_per') || PER; } catch(e){}
+var $ = function(id){ return document.getElementById(id); };
+
+// ---------- utilidades de formato ----------
+function fmtH(min){ if (min==null) return '—'; var s=min<0?'-':''; min=Math.abs(Math.round(min)); return s+Math.floor(min/60)+'h '+M.pad(min%60)+'m'; }
+function n2(v){ return (Math.round((v||0)*100)/100).toLocaleString('es-CO',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function cop(v){ return '$ '+Math.round(v||0).toLocaleString('es-CO'); }
+function lindo(k,conDia){ var p=M.parts(k); return (conDia?M.DIAS[M.dow(k)]+' ':'')+p.d+' '+M.MESES[p.m-1]; }
+function diasHasta(k){ return Math.round((Date.UTC.apply(null,[M.parts(k).y,M.parts(k).m-1,M.parts(k).d]) - Date.UTC.apply(null,[M.parts(M.hoyKey()).y,M.parts(M.hoyKey()).m-1,M.parts(M.hoyKey()).d]))/86400000); }
+function cats(o){ return M.CODS.filter(function(c){return o&&o[c];}).map(function(c){return c+' '+n2(o[c]);}).join(' · ') || '<span class="dim">—</span>'; }
+function kpi(l,v,s,cls){ return '<div class="kpi '+(cls||'')+'"><div class="l">'+l+'</div><div class="v">'+v+'</div><div class="s">'+(s||'')+'</div></div>'; }
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+function run(fn){ var args=[].slice.call(arguments,1); return new Promise(function(ok,ko){ google.script.run.withSuccessHandler(ok).withFailureHandler(ko)[fn].apply(null,args); }); }
+
+// ---------- carga y sincronización ----------
+function cargar(){
+  return run('getEstado').then(function(e){
+    EST=e; CFG=JSON.parse(JSON.stringify(M.DEF)); var c=e.cfg||{};
+    Object.keys(c).forEach(function(k){ if (k==='f') Object.assign(CFG.f,c.f); else CFG[k]=c[k]; });
+    TODAS = M.jornadas(e.marcas, CFG);
+    render();
+  });
+}
+var SYNCING=false;
+function sincronizar(manual){
+  if (SYNCING) return; SYNCING=true; $('btnSync').disabled=true;
+  var primera = !EST || !EST.sync || !EST.sync.last;
+  var paso = function(){
+    return run('sincronizar', CFG.dias).then(function(r){
+      var hechas=r.total-r.quedan;
+      $('sub').innerHTML='Leyendo tus correos de Buk… '+hechas+' de '+r.total;
+      if (primera && TAB==='horas' && r.total) $('app').innerHTML='<div class="loading"><div class="spin"></div>Leyendo tus correos de Buk… '+hechas+' de '+r.total+'<div class="bar-prog" style="max-width:320px;margin:12px auto"><div style="width:'+Math.round(hechas/r.total*100)+'%"></div></div></div>';
+      return r.quedan ? paso() : null;
+    });
+  };
+  return paso().then(cargar).catch(function(e){ $('app').innerHTML='<div class="err">No pude leer tu Gmail: '+esc(e.message||e)+'</div>'; })
+    .then(function(){ SYNCING=false; $('btnSync').disabled=false; });
+}
+
+// ---------- periodos ----------
+function rango(){
+  var hk=M.hoyKey(), p=M.parts(hk), y=p.y, m=p.m, d=p.d, q;
+  switch (PER){
+    case 'q_act': q=M.quincenaDe(hk); return M.rangoQ(q).concat(['Quincena '+M.nombreQ(q)+' · se paga el '+lindo(M.pagoQ(q),true)]);
+    case 'q_ant': q=M.quincenaDe(d<=15?M.key(y,m,0):M.key(y,m,1)); return M.rangoQ(q).concat(['Quincena '+M.nombreQ(q)+' · se pagó el '+lindo(M.pagoQ(q),true)]);
+    case 'm_act': return [M.key(y,m,1),M.key(y,m+1,0),'Mes de '+M.MESES[m-1]];
+    case 'm_ant': return [M.key(y,m-1,1),M.key(y,m,0),'Mes de '+M.MESES[(m+10)%12]];
+    case 'd7': return [M.key(y,m,d-6),hk,'Últimos 7 días'];
+    case 'd30': return [M.key(y,m,d-29),hk,'Últimos 30 días'];
+    case 'custom': return [$('desde').value||M.key(y,m,1), $('hasta').value||hk, 'Rango personalizado'];
+    default: return ['0000-00-00','9999-99-99','Todo el historial'];
+  }
+}
+
+// ---------- render ----------
+function render(){
+  if (!EST) return;
+  var r=rango(); VISTAS=TODAS.filter(function(j){ return j.fecha>=r[0] && j.fecha<=r[1]; });
+  var s = EST.email ? 'Conectado como <b>'+esc(EST.email)+'</b> · ' : '';
+  s += EST.marcas.length+' marcaciones · '+(EST.sync&&EST.sync.last? 'sincronizado '+new Date(EST.sync.last).toLocaleString('es-CO',{dateStyle:'short',timeStyle:'short'}) : 'sin sincronizar');
+  $('sub').innerHTML = s;
+  document.querySelectorAll('nav.tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.t===TAB); });
+  var perVisible = TAB==='horas';
+  ['periodo','btnCsv'].forEach(function(id){ $(id).classList.toggle('hidden',!perVisible); });
+  $('desde').classList.toggle('hidden',!(perVisible&&PER==='custom')); $('hasta').classList.toggle('hidden',!(perVisible&&PER==='custom'));
+  var h = TAB==='horas'?vHoras(r) : TAB==='pago'?vPago() : TAB==='buk'?vBuk() : TAB==='ajustes'?vAjustes() : vAyuda();
+  $('app').innerHTML = h;
+  if (TAB==='ajustes') bindAjustes();
+  if (TAB==='buk') bindBuk();
+}
+
+function vHoras(r){
+  if (!EST.marcas.length) return '<div class="card"><h2>Aún no hay marcaciones</h2><p>No encontré correos de <b>Buk Asistencia</b> en tu Gmail ('+esc(EST.email||'')+'). Revisa que Buk te envíe las notificaciones de marcación a este correo y pulsa <b>↻ Actualizar</b>.</p></div>'+vAyuda(true);
+  var js=VISTAS, h='';
+  if (!js.length) return '<div class="card dim">No hay marcaciones en este periodo.</div>';
+  var total=js.reduce(function(a,j){return a+j.trabajo;},0), dias=js.length;
+  var alms=js.filter(function(j){return j.almuerzo!=null;}), almP=alms.length?alms.reduce(function(a,j){return a+j.almuerzo;},0)/alms.length:null;
+  var prob=js.filter(function(j){return j.estado[0]!=='ok';}).length, meta=CFG.meta*60, dif=total-meta*dias;
+  var pp=M.proximoPago(), dd=diasHasta(pp.pago), qmin=TODAS.filter(function(j){return M.quincenaDe(j.fecha)===pp.q;}).reduce(function(a,j){return a+j.trabajo;},0);
+  h+='<div class="kpis">'+kpi('Horas trabajadas',fmtH(total),(total/60).toFixed(2)+' h decimales','main')+kpi('Días trabajados',dias,'jornadas')+kpi('Promedio por día',fmtH(total/dias),'meta '+CFG.meta+' h')
+    +kpi('Almuerzo promedio',fmtH(almP),alms.length+' días')+kpi('Vs. meta',(dif>=0?'+':'')+fmtH(dif),CFG.meta+' h/día')+kpi('Por revisar',prob,prob?'días incompletos o raros':'todo cuadra')
+    +kpi('Próximo pago',lindo(pp.pago,true),(dd===0?'hoy':'en '+dd+' día'+(dd===1?'':'s'))+' · '+M.nombreQ(pp.q)+' ('+fmtH(qmin)+')')+'</div>';
+  var max=Math.max(meta,Math.max.apply(null,js.map(function(j){return j.trabajo;})))*1.08;
+  h+='<div class="card"><h2>Horas por día <small>azul = completa · naranja = revisar</small></h2><div class="chart-wrap"><div class="meta-line" style="bottom:'+(22+132*meta/max)+'px"><span>meta '+CFG.meta+'h</span></div><div class="chart">';
+  js.forEach(function(j){ h+='<div class="bar" title="'+lindo(j.fecha,true)+': '+fmtH(j.trabajo)+'"><div class="b '+(j.estado[0]!=='ok'?'inc':'')+'" style="height:max(3px, calc((100% - 22px) * '+(j.trabajo/max)+'))"><div class="n">'+(j.trabajo/60).toFixed(1)+'</div></div><div class="t">'+lindo(j.fecha)+'</div></div>'; });
+  h+='</div></div></div>';
+  h+='<div class="card"><h2>Detalle por día <small>1 Entrada · 2 Sale a comer · 3 Vuelve · 4 Salida · recargos y extras en horas</small></h2><div class="scroll"><table><thead><tr><th>Fecha</th><th>Entrada</th><th>Sale a comer</th><th>Vuelve</th><th>Salida</th><th class="num">Almuerzo</th><th class="num">Horas</th><th class="num">Ordinarias</th><th>Recargos / extras</th><th>Estado</th></tr></thead><tbody>';
+  js.slice().reverse().forEach(function(j){
+    h+='<tr><td><b>'+lindo(j.fecha,true)+'</b>'+(M.esFestivo(j.fecha)&&M.dow(j.fecha)!==0?' <span class="tag warn">festivo</span>':'')+'</td>';
+    for (var i=0;i<4;i++){ var m=j.mk[i]; if(!m){ h+='<td><span class="mk x">—</span></td>'; continue; } h+='<td><span class="mk">'+M.hhmm(m.t)+(M.keyTs(m.t)!==j.fecha?'<small>+1</small>':'')+'</span></td>'; }
+    h+='<td class="num">'+(j.almuerzo!=null?fmtH(j.almuerzo):'<span class="dim">—</span>')+'</td><td class="num strong">'+fmtH(j.trabajo)+'</td><td class="num">'+n2(j.ord)+'</td><td class="small">'+cats(j.cats)+'</td><td><span class="tag '+j.estado[0]+'">'+j.estado[1]+'</span>'+(j.mk.length>4?' <span class="dim">+'+(j.mk.length-4)+'</span>':'')+'</td></tr>';
+  });
+  h+='</tbody><tfoot><tr><td colspan="6"><b>Total</b></td><td class="num strong">'+fmtH(total)+'</td><td class="num">'+n2(js.reduce(function(a,j){return a+j.ord;},0))+'</td><td colspan="2"></td></tr></tfoot></table></div></div>';
+  var qs={}; js.forEach(function(j){ var k=M.quincenaDe(j.fecha); qs[k]=qs[k]||{d:0,m:0}; qs[k].d++; qs[k].m+=j.trabajo; });
+  h+='<div class="card"><h2>Por quincena de pago <small>1–15 se paga el 20 · 16–fin se paga el 5 del mes siguiente</small></h2><div class="scroll"><table><thead><tr><th>Quincena</th><th>Se paga el</th><th class="num">Días</th><th class="num">Horas</th><th>Estado</th></tr></thead><tbody>';
+  Object.keys(qs).sort().reverse().forEach(function(k){ var pk=M.pagoQ(k), d=diasHasta(pk);
+    h+='<tr><td>'+M.nombreQ(k)+'</td><td><b>'+lindo(pk,true)+'</b></td><td class="num">'+qs[k].d+'</td><td class="num strong">'+fmtH(qs[k].m)+'</td><td>'+(d<0?'<span class="tag ok">Pagada</span>':d===0?'<span class="tag warn">Se paga hoy</span>':'<span class="tag warn">Faltan '+d+' días</span>')+'</td></tr>'; });
+  return h+'</tbody></table></div></div>';
+}
+
+function quincenasConDatos(){
+  var s={}; TODAS.forEach(function(j){ s[M.quincenaDe(j.fecha)]=1; }); Object.keys(EST.buk||{}).forEach(function(q){ s[q]=1; });
+  return Object.keys(s).sort().reverse();
+}
+
+function vPago(){
+  if (!CFG.salario) return '<div class="card"><h2>💰 Calcula cuánto te deben pagar</h2><p>Escribe tu <b>salario base</b> mensual (aparece en tu comprobante de Buk como "Salario Base"). Con eso y tus marcaciones calculo las horas ordinarias, los recargos y las extras de cada quincena, con la misma regla de Buk.</p>'
+    +'<div class="controls" style="margin-top:10px"><input type="number" id="salIn" placeholder="Ej. 1800000" style="width:200px"><button class="primary" id="salBtn">Guardar</button></div>'
+    +(firstComp()?'<p class="dim small">Tu comprobante importado dice: '+cop(firstComp().salarioBase)+' — <a href="#" id="salUse" style="color:var(--accent)">usar este valor</a></p>':'')
+    +'<p class="dim small">Solo se guarda en tu cuenta. Puedes borrarlo en Ajustes.</p></div>';
+  var h='<div class="note">Valor hora = salario base ÷ '+CFG.horasMes+' h = <b>'+cop(CFG.salario/CFG.horasMes)+'</b>. Horas ordinarias = hasta '+CFG.horasDia+' h por día; lo demás es extra. Nocturno de '+CFG.nocheIni+':00 a '+CFG.nocheFin+':00. Recargos y extras con los factores de Buk (Ajustes). <b>Es un estimado de lo que se paga por tiempo</b>: no incluye descanso compensado, auxilio de transporte, vacaciones ni descuentos. Para ver el valor exacto, importa tu comprobante en la pestaña Buk.</div>';
+  quincenasConDatos().slice(0,8).forEach(function(q){
+    var js=TODAS.filter(function(j){return M.quincenaDe(j.fecha)===q;}), L=M.liquidar(js,CFG), pk=M.pagoQ(q), d=diasHasta(pk), B=(EST.buk||{})[q], C=B&&B.comp;
+    h+='<div class="card"><h2>'+M.nombreQ(q)+' <small>se paga el <b>'+lindo(pk,true)+'</b> · '+(d<0?'pagada':d===0?'hoy':'faltan '+d+' días')+'</small></h2><div class="scroll"><table><thead><tr><th>Concepto</th><th class="num">Horas</th><th class="num">Factor</th><th class="num">Estimado</th>'+(C?'<th class="num">Comprobante</th><th class="num">Diferencia</th>':'')+'</tr></thead><tbody>';
+    var filas=[['ORD',L.ordH,1]].concat(M.CODS.filter(function(c){return L.h[c] || (C&&C.items.some(function(i){return i.cod===c;}));}).map(function(c){return [c,L.h[c]||0,CFG.f[c]];}));
+    filas.forEach(function(f){
+      var est=f[0]==='ORD'?L.v.ORD:(L.v[f[0]]||0), real=null;
+      if (C) real=C.items.filter(function(i){return i.cod===f[0];}).reduce(function(a,i){return a+i.valor;},0);
+      var df=real!=null?real-est:0;
+      h+='<tr><td>'+M.NOMBRES[f[0]]+'</td><td class="num">'+n2(f[1])+'</td><td class="num dim">'+(f[0]==='ORD'?'1':f[2])+'</td><td class="num">'+cop(est)+'</td>'+(C?'<td class="num">'+cop(real)+'</td><td class="num '+(Math.abs(df)<1000?'okc':df<0?'badc':'okc')+'">'+(Math.abs(df)<1000?'✓':(df>0?'+':'')+cop(df))+'</td>':'')+'</tr>';
+    });
+    if (L.v.AUXMOV) h+='<tr><td>Auxilio de movilización ('+cop(CFG.auxMovHora)+'/h)</td><td class="num">'+n2(L.ordH+L.extrasH)+'</td><td></td><td class="num">'+cop(L.v.AUXMOV)+'</td>'+(C?'<td class="num">'+cop(C.items.filter(function(i){return /Movilizaci/i.test(i.nombre);}).reduce(function(a,i){return a+i.valor;},0))+'</td><td></td>':'')+'</tr>';
+    h+='</tbody><tfoot><tr><td colspan="3"><b>Total por tiempo (estimado)</b></td><td class="num strong">'+cop(L.total)+'</td>'+(C?'<td></td><td></td>':'')+'</tr></tfoot></table></div>';
+    if (C) h+='<p style="margin-top:10px">Comprobante real: devengos <b>'+cop(C.totDev)+'</b> · descuentos <b>'+cop(C.totDesc)+'</b> · <span class="strong">neto '+cop(C.neto)+'</span></p>';
+    h+='</div>';
+  });
+  return h;
+}
+function firstComp(){ var b=EST.buk||{}, ks=Object.keys(b).sort().reverse(); for (var i=0;i<ks.length;i++) if (b[ks[i]].comp&&b[ks[i]].comp.salarioBase) return b[ks[i]].comp; return null; }
+
+// ---------- Buk (nivel 3) ----------
+function vBuk(){
+  if (!CFG.consentBuk) return '<div class="card"><h2>🔗 Conectar con Buk (opcional)</h2>'
+    +'<p>Si quieres, puedes traer tus <b>comprobantes de nómina</b> y tus <b>horas extras y recargos registrados en Buk</b> para que la app los compare con tus marcaciones y te diga, día por día, si algo quedó mal liquidado.</p>'
+    +'<div class="note"><b>Cómo funciona y qué se guarda</b><ol>'
+    +'<li><b>Nunca</b> se pide ni se guarda tu contraseña de Buk.</li>'
+    +'<li>Tú abres Buk con tu sesión y usas el botón "Importar desde Buk" (o copias tu comprobante). Eso lee <b>solo lo que tú ya ves</b> en Buk.</li>'
+    +'<li>Se guarda en <b>tu</b> cuenta de Google: salario base, devengos, descuentos, neto, horas ordinarias por día y registros de extras/recargos. La cédula se elimina antes de copiar.</li>'
+    +'<li>Nadie más lo ve: ni el creador de la app ni tus compañeros.</li>'
+    +'<li>Puedes desconectar y borrar todo cuando quieras.</li></ol></div>'
+    +'<label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="consent"> Entiendo y quiero importar mis datos de Buk a mi cuenta.</label>'
+    +'<button class="primary" id="consentBtn" disabled>Activar conexión con Buk</button></div>';
+  var h='<div class="card"><h2>📥 Traer datos de Buk <small>'+Object.keys(EST.buk||{}).length+' quincenas importadas</small></h2>'
+    +'<p><b>Opción A — computador (recomendada, trae 6 quincenas de una vez):</b></p><ol>'
+    +'<li>Arrastra este botón a tu barra de marcadores: <a class="bm" id="bmLink" href="#" title="Arrástrame a la barra de marcadores">📥 Importar desde Buk</a> <button id="bmCopy" class="small">Copiar código</button></li>'
+    +'<li>Abre Buk e inicia sesión como siempre.</li><li>Pulsa el marcador. Copia tus datos al portapapeles.</li><li>Vuelve aquí, pégalos abajo y pulsa <b>Importar</b>.</li></ol>'
+    +'<p><b>Opción B — celular o cualquier equipo:</b> en Buk abre <i>Mi ficha › Comprobantes</i>, entra a un comprobante, selecciona todo el texto (Ctrl+A / mantener presionado › Seleccionar todo), cópialo y pégalo abajo. Repite por cada quincena.</p>'
+    +'<textarea id="pega" placeholder="Pega aquí lo que copiaste de Buk…"></textarea><div class="controls" style="margin-top:8px"><button class="primary" id="impBtn">Importar</button><span id="impMsg" class="small dim"></span></div></div>';
+  var qs=Object.keys(EST.buk||{}).sort().reverse();
+  if (qs.length){
+    var sel=window.__qBuk && EST.buk[window.__qBuk] ? window.__qBuk : qs[0];
+    h+='<div class="card"><h2>🔍 Cruce marcaciones vs. Buk <select id="qBuk">'+qs.map(function(q){return '<option value="'+q+'"'+(q===sel?' selected':'')+'>'+M.nombreQ(q)+'</option>';}).join('')+'</select></h2>'+vCruce(sel)+'</div>';
+  }
+  h+='<div class="card"><h2>Privacidad</h2><p class="small dim">Importado por última vez: '+(CFG.bukImportado?new Date(CFG.bukImportado).toLocaleString('es-CO'):'nunca')+'.</p><button class="danger" id="bukOff">Desconectar Buk y borrar datos importados</button></div>';
+  return h;
+}
+
+function vCruce(q){
+  var B=EST.buk[q], C=B.comp, S=B.sobre||{}, r=M.rangoQ(q), pk=M.pagoQ(q);
+  var js=TODAS.filter(function(j){return M.quincenaDe(j.fecha)===q;}), porF={};
+  js.forEach(function(j){ var o=porF[j.fecha]=porF[j.fecha]||{mk:[],ord:0,cats:{}}; o.mk=o.mk.concat(j.mk); o.ord+=j.ord; Object.keys(j.cats).forEach(function(c){o.cats[c]=(o.cats[c]||0)+j.cats[c];}); o.j=j; });
+  var fechas={}; Object.keys(porF).forEach(function(f){fechas[f]=1;}); Object.keys(S).forEach(function(f){ if(f>=r[0]&&f<=r[1]) fechas[f]=1; }); if (C) Object.keys(C.ordinarias).forEach(function(f){fechas[f]=1;});
+  var filas=Object.keys(fechas).sort(), okN=0, h='';
+  var cuerpo=filas.map(function(f){
+    var o=porF[f]||{mk:[],ord:0,cats:{}}, b=S[f]||{}, ordB=C?(C.ordinarias[f]||0):null, difs=[];
+    M.CODS.forEach(function(c){ var a=Math.round((o.cats[c]||0)*100)/100, bb=b[c]||0; if (Math.abs(a-bb)>0.05) difs.push(c+' '+(bb-a>0?'+':'')+n2(bb-a)); });
+    if (ordB!=null && Math.abs(ordB-o.ord)>0.05) difs.push('ORD '+(ordB-o.ord>0?'+':'')+n2(ordB-o.ord));
+    var incompleta=o.mk.length%2===1, est;
+    if (!difs.length && !incompleta){ okN++; est='<span class="tag ok">✓ Cuadra</span>'; }
+    else if (!difs.length) est='<span class="tag warn">Cuadra, falta una marca en el correo</span>';
+    else { var aFavor=difs.every(function(d){return /\+/.test(d);}), enContra=difs.every(function(d){return /-/.test(d.split(' ')[1]);});
+      est = incompleta && aFavor ? '<span class="tag warn">Buk tiene marcas que no te llegaron</span>' : aFavor ? '<span class="tag ok">A tu favor: '+difs.join(', ')+'</span>' : enContra ? '<span class="tag bad">En contra: '+difs.join(', ')+'</span>' : '<span class="tag warn">Revisar: '+difs.join(', ')+'</span>'; }
+    return '<tr><td><b>'+lindo(f,true)+'</b></td><td class="small">'+(o.mk.map(function(m){return M.hhmm(m.t);}).join(' → ')||'<span class="dim">sin marcas</span>')+'</td><td class="num">'+n2(o.ord)+'</td><td class="num">'+(ordB==null?'<span class="dim">—</span>':n2(ordB))+'</td><td class="small">'+cats(o.cats)+'</td><td class="small">'+cats(b)+'</td><td>'+est+'</td></tr>';
+  }).join('');
+  h+='<div class="kpis">'+kpi('Se paga el',lindo(pk,true),M.nombreQ(q),'main')+kpi('Días que cuadran',okN+' / '+filas.length,'marcaciones vs. Buk')+(C?kpi('Neto a recibir',cop(C.neto),'devengos '+cop(C.totDev)+' · desc. '+cop(C.totDesc)):kpi('Comprobante','Aún no','solo registros de extras/recargos'))+(C&&C.salarioBase?kpi('Salario base',cop(C.salarioBase),'valor hora '+cop(C.salarioBase/CFG.horasMes)):'')+'</div>';
+  h+='<div class="scroll"><table><thead><tr><th>Fecha</th><th>Tus marcaciones</th><th class="num">Ordinarias (calc.)</th><th class="num">Ordinarias (pagadas)</th><th>Recargos/extras (calc.)</th><th>Recargos/extras (Buk)</th><th>Estado</th></tr></thead><tbody>'+cuerpo+'</tbody></table></div>';
+  if (C){
+    h+='<h2 style="margin-top:16px">Comprobante <small>'+esc((C.mes||'')+' '+(C.anio||''))+' · '+(C.diasTrab||'?')+' días trabajados</small></h2><div class="scroll"><table><thead><tr><th>Sección</th><th>Concepto</th><th class="num">Horas</th><th class="num">Valor</th></tr></thead><tbody>'
+      +C.items.map(function(i){ return '<tr><td class="small dim">'+esc(i.sec.toLowerCase())+'</td><td>'+esc(i.nombre)+'</td><td class="num">'+(i.horas!=null?n2(i.horas):'')+'</td><td class="num '+(/DESCUENTO/.test(i.sec)?'badc':'')+'">'+cop(i.valor)+'</td></tr>'; }).join('')
+      +'</tbody></table></div>';
+  }
+  return h;
+}
+
+function bindBuk(){
+  if ($('consent')){ $('consent').onchange=function(){ $('consentBtn').disabled=!this.checked; };
+    $('consentBtn').onclick=function(){ CFG.consentBuk=new Date().toISOString(); guardarCfg().then(render); }; return; }
+  var bm=$('bmLink'); if (bm) bm.setAttribute('href','javascript:'+BOOKMARKLET);
+  $('bmCopy').onclick=function(){ var t='javascript:'+BOOKMARKLET; (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){ $('bmCopy').textContent='¡Copiado! Pégalo como URL de un marcador nuevo'; },function(){ $('pega').value=t; $('bmCopy').textContent='Código en el recuadro: cópialo'; }); };
+  $('impBtn').onclick=importar;
+  if ($('qBuk')) $('qBuk').onchange=function(){ window.__qBuk=this.value; render(); };
+  $('bukOff').onclick=function(){ if(!confirm('¿Borrar todos los datos de Buk importados y desconectar?')) return; run('borrarBuk').then(cargar); };
+}
+
+function importar(){
+  var txt=$('pega').value.trim(), msg=$('impMsg'), out={};
+  if (!txt){ msg.textContent='Pega primero los datos.'; return; }
+  try {
+    if (txt.charAt(0)==='{'){
+      var o=JSON.parse(txt); if (!o.quincenas) throw new Error('No es un paquete del marcador de Mis Horas');
+      Object.keys(o.quincenas).forEach(function(q){ var it=o.quincenas[q], r={sobre:M.agruparSobre(it.sobre), importado:Date.now()}; if (it.texto){ var c=M.parsearComprobante(it.texto); if (c) r.comp=c; } out[q]=r; });
+    } else {
+      var c=M.parsearComprobante(txt); if (!c) throw new Error('No reconocí un comprobante de Buk en el texto pegado.');
+      var q=c.q || prompt('¿De qué quincena es? (formato AAAA-MM-1 o AAAA-MM-2)'); if (!q) return;
+      var prev=(EST.buk||{})[q]||{}; out[q]={sobre:prev.sobre||{}, comp:c, importado:Date.now()};
+    }
+  } catch(e){ msg.textContent='⚠️ '+e.message; return; }
+  var n=Object.keys(out).length; msg.textContent='Guardando '+n+' quincena(s)…';
+  var sb=null; Object.keys(out).sort().forEach(function(q){ if (out[q].comp&&out[q].comp.salarioBase) sb=out[q].comp.salarioBase; });
+  var aux=null; Object.keys(out).forEach(function(q){ var c=out[q].comp; if (c&&c.horasAuxMov){ var v=c.items.filter(function(i){return /Movilizaci/i.test(i.nombre);}).reduce(function(a,i){return a+i.valor;},0); if (v) aux=Math.round(v/c.horasAuxMov); } });
+  run('guardarBuk',out).then(function(){
+    CFG.bukImportado=Date.now(); if (sb && !CFG.salario) CFG.salario=sb; if (aux && !CFG.auxMovHora) CFG.auxMovHora=aux;
+    return guardarCfg();
+  }).then(cargar).then(function(){ var m=$('impMsg'); if (m) m.textContent='✅ Importadas '+n+' quincena(s).'; })
+    .catch(function(e){ msg.textContent='⚠️ '+(e.message||e); });
+}
+
+// ---------- Ajustes ----------
+function vAjustes(){
+  var f=CFG.f, inp=function(id,lbl,v,step,help){ return '<label>'+lbl+'<input type="number" id="'+id+'" value="'+(v==null?'':v)+'" step="'+(step||'any')+'">'+(help?'<span class="small">'+help+'</span>':'')+'</label>'; };
+  return '<div class="card"><h2>Salario</h2><div class="grid">'
+    +inp('c_salario','Salario base mensual ($)',CFG.salario||'',1,'Aparece en tu comprobante como "Salario Base".')
+    +inp('c_horasMes','Horas al mes para el valor hora',CFG.horasMes,1,'42 h/semana × 5 = 210 h.')
+    +inp('c_horasDia','Horas ordinarias por día',CFG.horasDia,0.5,'Jornada 42 h ÷ 6 días = 7 h.')
+    +inp('c_auxMovHora','Auxilio de movilización por hora ($)',CFG.auxMovHora,1,'Se llena solo al importar un comprobante.')
+    +'</div></div><div class="card"><h2>Recargos y extras <small>factores sobre el valor hora, como aparecen en Buk</small></h2><div class="grid">'
+    +M.CODS.map(function(c){ return inp('f_'+c, M.NOMBRES[c]+' ('+c+')', f[c], 0.01); }).join('')
+    +inp('c_nocheIni','Inicia jornada nocturna (hora)',CFG.nocheIni,1,'Desde el 25 dic 2025 es a las 19 (Ley 2466).')
+    +inp('c_nocheFin','Termina jornada nocturna (hora)',CFG.nocheFin,1)
+    +'</div><p class="small dim">Desde el 1 jul 2027 el recargo dominical y festivo sube al 100 %: ese día ajusta RDF a 1,00 y los demás factores dominicales.</p></div>'
+    +'<div class="card"><h2>Horas</h2><div class="grid">'
+    +inp('c_meta','Meta de horas por día',CFG.meta,0.5)
+    +inp('c_gap','Nuevo día si tras una salida pasan más de (h)',CFG.gap,0.5)
+    +inp('c_gapMax','…o tras una entrada sin salida más de (h)',CFG.gapMax,1)
+    +inp('c_dias','Historial a leer en la primera sincronización (días)',CFG.dias,10)
+    +'</div><div class="controls" style="margin-top:12px"><button class="primary" id="cfgSave">Guardar ajustes</button><span id="cfgMsg" class="small dim"></span></div></div>'
+    +'<div class="card"><h2>Tus datos</h2><p class="small dim">Todo se guarda solo en tu cuenta de Google ('+esc(EST.email||'')+'). Puedes borrarlo y volver a empezar.</p><button class="danger" id="borrarTodo">Borrar todos mis datos de esta app</button></div>';
+}
+function bindAjustes(){
+  $('cfgSave').onclick=function(){
+    ['salario','horasMes','horasDia','auxMovHora','nocheIni','nocheFin','meta','gap','gapMax','dias'].forEach(function(k){ var v=$('c_'+k).value; CFG[k]= v===''?M.DEF[k]:Number(v); });
+    M.CODS.forEach(function(c){ var v=$('f_'+c).value; CFG.f[c]= v===''?M.DEF.f[c]:Number(v); });
+    guardarCfg().then(function(){ TODAS=M.jornadas(EST.marcas,CFG); $('cfgMsg').textContent='✅ Guardado'; });
+  };
+  $('borrarTodo').onclick=function(){ if(!confirm('¿Borrar TODAS tus marcaciones guardadas, ajustes y datos de Buk?')) return; run('borrarTodo').then(function(){ EST=null; return cargar(); }).then(function(){ sincronizar(); }); };
+}
+function guardarCfg(){ var c={}; Object.keys(CFG).forEach(function(k){ if (k==='f'||CFG[k]!==M.DEF[k]) c[k]=CFG[k]; }); return run('guardarCfg',c); }
+
+function vAyuda(corto){
+  return '<div class="card"><h2>¿Cómo funciona?</h2><ol>'
+    +'<li><b>Horas:</b> la app lee (solo lectura) los correos "Registro de ingreso/salida" que Buk Asistencia te envía y arma tus jornadas: 1 entrada · 2 sale a comer · 3 vuelve · 4 salida. Un turno que pasa la medianoche cuenta como un solo día.</li>'
+    +'<li><b>Pago:</b> si pones tu salario base, calcula horas ordinarias (hasta 7 h/día), recargos (nocturno desde las 7 p. m., dominicales y festivos) y extras con la misma regla que usa Buk, y te dice cuánto te deben pagar el 20 (quincena 1–15) y el 5 (quincena 16–fin).</li>'
+    +'<li><b>Buk (opcional):</b> importas tus comprobantes y registros de Buk sin dar tu contraseña, y la app compara día a día lo que marcaste con lo que te liquidaron.</li></ol>'
+    +(corto?'':'<h2 style="margin-top:14px">Privacidad</h2><p>Cada persona entra con su propia cuenta de Google. La app corre <b>como tú</b>, con permiso de <b>solo lectura</b> sobre tu correo, y guarda todo en el almacenamiento privado de <b>tu</b> cuenta. El creador de la app no ve tus datos. El código es abierto: <a style="color:var(--accent)" href="https://github.com/Brainwasher77/mis-horas-buk" target="_blank">github.com/Brainwasher77/mis-horas-buk</a>.</p>'
+    +'<h2 style="margin-top:14px">Requisitos</h2><p>Que Buk te envíe las notificaciones de marcación a este Gmail. Si te llegan a otro correo (Hotmail, Outlook…), crea allá una regla que reenvíe los correos de <i>no_responder@buk.cl</i> a tu Gmail.</p>'
+    +'<p class="small dim">No es una herramienta oficial de Buk ni de la empresa. Los cálculos son una guía; ante diferencias, consulta con talento humano.</p>')+'</div>';
+}
+
+// ---------- CSV ----------
+function csv(){
+  var rows=[['Fecha','Dia','Entrada','Sale a comer','Vuelve','Salida','Horas','Ordinarias'].concat(M.CODS).concat(['Quincena','Se paga el','Estado'])];
+  VISTAS.forEach(function(j){ rows.push([j.fecha,M.DIAS[M.dow(j.fecha)]].concat([0,1,2,3].map(function(i){return j.mk[i]?M.hhmm(j.mk[i].t):'';})).concat([(j.trabajo/60).toFixed(2).replace('.',','), j.ord.toFixed(2).replace('.',',')]).concat(M.CODS.map(function(c){return j.cats[c]?String(j.cats[c]).replace('.',','):'';})).concat([M.nombreQ(M.quincenaDe(j.fecha)), M.pagoQ(M.quincenaDe(j.fecha)), j.estado[1]])); });
+  var t='﻿'+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(';');}).join('\n');
+  var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'})); var r=rango(); a.download='horas_'+r[0]+'_a_'+r[1]+'.csv'; document.body.appendChild(a); a.click(); a.remove();
+}
+
+// ---------- eventos ----------
+document.querySelectorAll('nav.tabs button').forEach(function(b){ b.onclick=function(){ TAB=b.dataset.t; render(); }; });
+$('periodo').value=PER;
+$('periodo').onchange=function(){ PER=this.value; try{localStorage.setItem('mh_per',PER);}catch(e){} render(); };
+$('desde').onchange=render; $('hasta').onchange=render;
+$('btnSync').onclick=function(){ sincronizar(true); };
+$('btnCsv').onclick=csv;
+document.addEventListener('click',function(e){ if (e.target && e.target.id==='salBtn'){ var v=Number($('salIn').value); if(v>0){ CFG.salario=v; guardarCfg().then(render); } }
+  if (e.target && e.target.id==='salUse'){ e.preventDefault(); CFG.salario=firstComp().salarioBase; guardarCfg().then(render); } });
+
+cargar().then(function(){ var last=EST.sync&&EST.sync.last; if (!last || Date.now()-last>10*60000) sincronizar(); })
+  .catch(function(e){ $('app').innerHTML='<div class="err">'+esc(e.message||e)+'</div>'; });
+setInterval(function(){ if (!document.hidden) sincronizar(); }, 15*60000);
+</script>
+</body>
+</html>

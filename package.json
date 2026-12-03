@@ -1,0 +1,20 @@
+{
+  "name": "mis-horas-buk",
+  "version": "1.0.0",
+  "description": "Reporte de horas, recargos y pago a partir de las marcaciones de Buk",
+  "directories": {
+    "doc": "docs",
+    "test": "test"
+  },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node test/motor.test.js",
+    "push": "npm run build && clasp push",
+    "deploy": "npm run push && clasp deploy -i $DEPLOYMENT_ID"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "terser": "^5.51.4"
+  },
+  "private": true
+}
