@@ -22,7 +22,6 @@ function doGet() {
   return HtmlService.createHtmlOutputFromFile('Index')
     .setTitle('Mis Horas · Buk')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
-    .setFaviconUrl('https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsoutlined/schedule/default/24px.svg')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
