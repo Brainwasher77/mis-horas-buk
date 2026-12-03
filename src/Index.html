@@ -60,8 +60,10 @@
   @keyframes s{to{transform:rotate(360deg)}}
   .err{background:rgba(239,93,93,.1);border:1px solid var(--bad);color:#ffb3b3;padding:12px;border-radius:10px}
   .note{background:rgba(90,169,255,.08);border:1px solid rgba(90,169,255,.35);border-radius:10px;padding:12px;margin:10px 0;font-size:13px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-  .grid label{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:12.5px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));column-gap:12px;row-gap:4px}
+  .grid label{display:grid;grid-row:span 3;grid-template-rows:subgrid;color:var(--muted);font-size:12.5px}
+  .grid label>span:first-child{align-self:end}
+  .grid label>.help{margin-bottom:10px}
   .grid input{width:100%}
   .bm{display:inline-block;background:var(--accent);color:#1a1200;font-weight:700;padding:8px 14px;border-radius:8px;text-decoration:none;cursor:grab}
   ol{padding-left:20px;margin:6px 0} li{margin:4px 0}
@@ -489,7 +491,7 @@ function importar(){
 
 // ---------- Ajustes ----------
 function vAjustes(){
-  var f=CFG.f, inp=function(id,lbl,v,step,help){ return '<label>'+lbl+'<input type="number" id="'+id+'" value="'+(v==null?'':v)+'" step="'+(step||'any')+'">'+(help?'<span class="small">'+help+'</span>':'')+'</label>'; };
+  var f=CFG.f, inp=function(id,lbl,v,step,help){ return '<label><span>'+lbl+'</span><input type="number" id="'+id+'" value="'+(v==null?'':v)+'" step="'+(step||'any')+'"><span class="small help">'+(help||'')+'</span></label>'; };
   return '<div class="card"><h2>Salario</h2><div class="grid">'
     +inp('c_salario','Salario base mensual ($)',CFG.salario||'',1,'Aparece en tu comprobante como "Salario Base".')
     +inp('c_horasMes','Horas al mes para el valor hora',CFG.horasMes,1,'42 h/semana × 5 = 210 h.')
@@ -504,7 +506,7 @@ function vAjustes(){
     +inp('c_meta','Meta de horas por día',CFG.meta,0.5)
     +inp('c_gap','Nuevo día si tras una salida pasan más de (h)',CFG.gap,0.5)
     +inp('c_gapMax','…o tras una entrada sin salida más de (h)',CFG.gapMax,1)
-    +inp('c_dias','Historial a leer en la primera sincronización (días)',CFG.dias,10)
+    +inp('c_dias','Días de historial (1ª sincronización)',CFG.dias,10)
     +'</div><div class="controls" style="margin-top:12px"><button class="primary" id="cfgSave">Guardar ajustes</button><span id="cfgMsg" class="small dim"></span></div></div>'
     +'<div class="card"><h2>Tus datos</h2><p class="small dim">Todo se guarda solo en tu cuenta de Google ('+esc(EST.email||'')+'). Puedes borrarlo y volver a empezar.</p><button class="danger" id="borrarTodo">Borrar todos mis datos de esta app</button></div>';
 }
